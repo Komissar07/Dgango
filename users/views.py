@@ -209,5 +209,4 @@ class ForgotPasswordView(PasswordResetView):
 
     template_name = "forgot_password.html"
     email_template_name = "registration/password_reset_email.html"
-    subject_template_name = None
-    success_url = reverse_lazy("login")
+    success_url = reverse_lazy("password_reset_done")
