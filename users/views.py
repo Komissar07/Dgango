@@ -2,8 +2,9 @@
 from django.contrib import messages
 from django.contrib.auth import get_user_model, login
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.views import LoginView, LogoutView
+from django.contrib.auth.views import LoginView, LogoutView, PasswordResetView
 from django.shortcuts import redirect, render
+from django.urls import reverse_lazy
 from django.utils.decorators import method_decorator
 from django.views import View
 from django.views.generic import TemplateView
@@ -198,3 +199,15 @@ class AccountPageView(View):
         
         return redirect("account")
 
+
+class ForgotPasswordView(PasswordResetView):
+    """
+    Представление для сброса пароля (веб).
+
+    Отображает форму для ввода email и отправляет письмо со ссылкой на сброс пароля.
+    """
+
+    template_name = "forgot_password.html"
+    email_template_name = "registration/password_reset_email.html"
+    subject_template_name = None
+    success_url = reverse_lazy("login")
