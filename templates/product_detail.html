@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ object.name }} | Hop & Barley{% endblock %}
+{% block content %}
+<main class="page-product">
+    <div class="container">
+        <section class="product-details-section">
+            <div class="product-image-container">
+                {% if object.image %}
+                    <img src="{{ object.image.url }}" alt="{{ object.name }}" class="product-image">
+                {% else %}
+                    <img src="{% static 'img/products/ipa_kit.jpg' %}" alt="{{ object.name }}" class="product-image">
+                {% endif %}
+            </div>
+            <div class="product-info-column">
+                <div class="product-title-price">
+                    <h1 class="product-name">{{ object.name }}</h1>
+                    <div class="price-section">
+                        <span class="price-tag">за единицу</span>
+                        <p class="product-price">{{ object.price }} $</p>
+                    </div>
+                </div>
+                <div class="product-description">
+                    <p>{{ object.description }}</p>
+                </div>
+                <div class="cart-controls">
+                    <form action="{% url 'cart' %}" method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="product_id" value="{{ object.id }}">
+                        <button class="button button--primary add-to-cart-button" type="submit">
+                            <i class="fa-solid fa-cart-shopping"></i>
+                            <span>Добавить в корзину</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <section class="reviews-section">
+            <h2 class="reviews-title">Отзывы</h2>
+            <div class="reviews-grid">
+                {% for review in reviews %}
+                    <div class="review-card">
+                        <div class="review-rating">
+                            {% for i in "12345" %}
+                                {% if forloop.counter <= review.rating %}
+                                    <i class="fa-solid fa-star"></i>
+                                {% else %}
+                                    <i class="fa-regular fa-star"></i>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                        <div class="review-body">
+                            <h4 class="review-heading">{{ review.user.username }} ({{ review.rating }}/5)</h4>
+                            <p class="review-text">{{ review.comment }}</p>
+                        </div>
+                    </div>
+                {% empty %}
+                    <p>Отзывов пока нет.</p>
+                {% endfor %}
+            </div>
+        </section>
+    </div>
+</main>
+{% endblock %}

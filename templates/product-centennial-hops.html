@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Centennial Hops | Hop & Barley{% endblock %}
+{% block content %}
+<main class="page-product">
+  <div class="container">
+    <section class="product-details-section">
+      <div class="product-image-container">
+        <img src="{% static 'img/products/centennial_hops.jpg' %}" alt="Centennial Hops" class="product-image">
+      </div>
+      <div class="product-info-column">
+        <h1 class="product-name">Centennial Hops</h1>
+        <div class="product-description"><p>High alpha, citrus-forward American hop.</p></div>
+      </div>
+    </section>
+  </div>
+</main>
+{% endblock %}

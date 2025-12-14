@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Checkout | Hop & Barley{% endblock %}
+{% block content %}
+<main class="checkout-page">
+  <div class="container">
+    <h1>Checkout</h1>
+    <form method="post">
+      {% csrf_token %}
+      <div class="checkout-form-group">
+        <label for="name">Full name</label>
+        <input id="name" name="name" class="Input" required>
+      </div>
+      <div class="checkout-form-group">
+        <label for="address">Shipping address</label>
+        <textarea id="address" name="address" class="Textarea" rows="3" required></textarea>
+      </div>
+      <div class="checkout-form-group">
+        <label for="payment">Payment method</label>
+        <select id="payment" name="payment">
+          <option value="mock">Mock payment</option>
+        </select>
+      </div>
+      <button type="submit" class="button button--primary">Place order</button>
+    </form>
+  </div>
+</main>
+{% endblock %}

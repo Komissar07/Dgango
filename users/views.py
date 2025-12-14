@@ -1,0 +1,200 @@
+"""Представления для пользователей (веб и API)."""
+from django.contrib import messages
+from django.contrib.auth import get_user_model, login
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.views import LoginView, LogoutView
+from django.shortcuts import redirect, render
+from django.utils.decorators import method_decorator
+from django.views import View
+from django.views.generic import TemplateView
+from rest_framework import generics, permissions
+from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
+
+from .forms import PasswordChangeForm, ProfileEditForm, RegisterForm
+from .serializers import UserSerializer
+
+User = get_user_model()
+
+
+class RegisterAPIView(generics.CreateAPIView):
+    """
+    API endpoint для регистрации нового пользователя.
+
+    Доступен всем (AllowAny). Пароль хешируется автоматически при создании.
+    """
+
+    serializer_class = UserSerializer
+    permission_classes = [permissions.AllowAny]
+
+
+class ProfileAPIView(generics.RetrieveAPIView):
+    """
+    API endpoint для получения профиля текущего пользователя.
+
+    Требует аутентификации. Возвращает данные текущего пользователя.
+    """
+
+    serializer_class = UserSerializer
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get_object(self):
+        """
+        Возвращает текущего аутентифицированного пользователя.
+
+        Returns:
+            User: Объект текущего пользователя
+        """
+        return self.request.user
+
+
+class LoginPageView(LoginView):
+    """
+    Представление страницы входа (веб).
+
+    Использует стандартную Django форму аутентификации.
+    """
+
+    template_name = "login.html"
+
+
+class RegisterPageView(View):
+    """
+    Представление страницы регистрации (веб).
+
+    GET: Отображает форму регистрации.
+    POST: Обрабатывает регистрацию нового пользователя.
+    """
+
+    template_name = "register.html"
+
+    def get(self, request):
+        """
+        Отображает форму регистрации.
+
+        Args:
+            request: HTTP запрос
+
+        Returns:
+            HttpResponse с формой регистрации
+        """
+        if request.user.is_authenticated:
+            return redirect("home")
+        form = RegisterForm()
+        return render(request, self.template_name, {"form": form})
+
+    def post(self, request):
+        """
+        Обрабатывает регистрацию нового пользователя.
+
+        Args:
+            request: HTTP запрос с данными формы
+
+        Returns:
+            HttpResponse с редиректом на главную или форму с ошибками
+        """
+        if request.user.is_authenticated:
+            return redirect("home")
+
+        form = RegisterForm(request.POST)
+        if form.is_valid():
+            user = form.save()
+            login(request, user)  # Автоматический вход после регистрации
+            messages.success(request, f"Добро пожаловать, {user.username}!")
+            return redirect("home")
+        return render(request, self.template_name, {"form": form})
+
+
+class LogoutPageView(LogoutView):
+    """
+    Представление выхода из системы (веб).
+
+    После выхода перенаправляет на главную страницу.
+    """
+
+    template_name = "home.html"
+
+@method_decorator(login_required, name="dispatch")
+class AccountPageView(View):
+    """
+    Представление личного кабинета (веб).
+
+    Отображает историю заказов и информацию о профиле.
+    Позволяет редактировать профиль и менять пароль.
+    Доступно только аутентифицированным пользователям.
+    """
+
+    template_name = "account.html"
+
+    def get(self, request):
+        """
+        Отображает личный кабинет с историей заказов.
+
+        Args:
+            request: HTTP запрос
+
+        Returns:
+            HttpResponse с личным кабинетом
+        """
+        orders = request.user.orders.all()
+        
+        # Фильтрация заказов по статусу
+        status_filter = request.GET.get("status")
+        if status_filter:
+            orders = orders.filter(status=status_filter)
+        
+        # Сортировка заказов
+        order_by = request.GET.get("order_by", "-created_at")
+        orders = orders.order_by(order_by)
+        
+        context = {
+            "orders": orders,
+            "profile_form": ProfileEditForm(instance=request.user),
+            "password_form": PasswordChangeForm(user=request.user),
+            "status_filter": status_filter,
+        }
+        return render(request, self.template_name, context)
+
+    def post(self, request):
+        """
+        Обрабатывает редактирование профиля или смену пароля.
+
+        Args:
+            request: HTTP запрос с данными формы
+
+        Returns:
+            HttpResponse с обновленным личным кабинетом
+        """
+        action = request.POST.get("action")
+        
+        if action == "edit_profile":
+            form = ProfileEditForm(request.POST, instance=request.user)
+            if form.is_valid():
+                form.save()
+                messages.success(request, "Профиль успешно обновлен.")
+                return redirect("account")
+            else:
+                messages.error(request, "Ошибка при обновлении профиля.")
+                context = {
+                    "orders": request.user.orders.all(),
+                    "profile_form": form,
+                    "password_form": PasswordChangeForm(user=request.user),
+                }
+                return render(request, self.template_name, context)
+        
+        elif action == "change_password":
+            form = PasswordChangeForm(user=request.user, data=request.POST)
+            if form.is_valid():
+                form.save()
+                messages.success(request, "Пароль успешно изменен.")
+                return redirect("account")
+            else:
+                messages.error(request, "Ошибка при смене пароля.")
+                context = {
+                    "orders": request.user.orders.all(),
+                    "profile_form": ProfileEditForm(instance=request.user),
+                    "password_form": form,
+                }
+                return render(request, self.template_name, context)
+        
+        return redirect("account")
+

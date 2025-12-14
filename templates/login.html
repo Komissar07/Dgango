@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Sign In | Hop & Barley{% endblock %}
+{% block content %}
+<main class="auth-page-wrapper">
+  <div class="auth-container">
+    <h1>Sign In</h1>
+    <form method="post">
+      {% csrf_token %}
+      <div class="InputField">
+        <label for="username">Username</label>
+        <input id="username" name="username" class="Input" required>
+      </div>
+      <div class="InputField">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" class="Input" required>
+      </div>
+      <div class="AuthActions">
+        <button type="submit" class="button button--primary">Sign In</button>
+        <a href="{% url 'forgot_password' %}">Forgot password?</a>
+      </div>
+    </form>
+  </div>
+</main>
+{% endblock %}
