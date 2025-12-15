@@ -22,7 +22,7 @@ def send_order_confirmation_email(order):
 
 Детали заказа:
 - Статус: {order.get_status_display()}
-- Общая стоимость: {order.total_price} ₽
+- Общая стоимость: {order.total_price} $
 - Адрес доставки: {order.shipping_address}
 
 Спасибо за покупку!
@@ -54,7 +54,7 @@ def send_order_notification_to_admin(order):
 - ID заказа: #{order.id}
 - Пользователь: {order.user.username} ({order.user.email})
 - Статус: {order.get_status_display()}
-- Общая стоимость: {order.total_price} ₽
+- Общая стоимость: {order.total_price} $
 - Адрес доставки: {order.shipping_address}
 - Дата создания: {order.created_at}
 """

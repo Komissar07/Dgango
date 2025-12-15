@@ -15,12 +15,12 @@
         <form class="auth-form" id="login-form" method="POST">
           {% csrf_token %}
           <div class="InputField">
-            <label for="username">Email or Username</label>
-            <input type="text" id="username" name="username" class="Input" placeholder="you@example.com" required>
+            <label for="username">Имя пользователя:</label>
+            <input type="text" id="username" name="username" class="Input" placeholder="Username" required>
           </div>
           <div class="InputField">
-            <label for="password">Password</label>
-            <input type="password" id="password" name="password" class="Input" placeholder="Value" required>
+            <label for="password">Пароль:</label>
+            <input type="password" id="password" name="password" class="Input" placeholder="Password" required>
           </div>
 
           <div class="ButtonGroup">
