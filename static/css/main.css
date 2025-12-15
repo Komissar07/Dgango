@@ -58,8 +58,6 @@ header {
     display: flex;
     justify-content: center;
     align-items: center;
-    position: relative;
-    z-index: 2000;
 }
 
 .header-container {
@@ -68,7 +66,6 @@ header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    position: relative;
 }
 
 .header__logo {
@@ -90,16 +87,15 @@ header {
     color: var(--black-main);
 }
 
-.header__nav {
-    flex: 1 1 auto;
-}
-
 .header__nav ul {
-    display: flex;
-    gap: 24px;
+    width: 640px;
+    list-style: none;
     margin: 0;
     padding: 0;
-    list-style: none; /* remove bullets/dots */
+    display: flex;
+    /*justify-content: space-between;*/
+    align-items: center;
+    gap: 20px;
 }
 
 .header__nav a {
@@ -120,9 +116,6 @@ header {
     display: flex;
     align-items: center;
     gap: 12px;
-    position: absolute;
-    right: 64px;
-    top: 32px;
 }
 
 .button {
@@ -790,12 +783,8 @@ footer {
 ========================================
 */
 .header__user-actions {
-    display: flex;
     align-items: center;
     gap: 24px;
-    position: absolute;
-    right: 64px;
-    top: 32px;
 }
 
 .user-icon, .cart-icon {
@@ -816,6 +805,19 @@ footer {
     padding: 8px 16px;
 }
 
+/*
+========================================
+    Logic for Hiding/Showing Auth Blocks
+========================================
+*/
+
+.header__auth-buttons {
+    display: flex;
+}
+
+.header__user-actions {
+    display: flex;
+}
 
 /*
 ========================================
@@ -1455,7 +1457,7 @@ footer {
 }
 
 .account-container {
-    max-width: 640px;
+    max-width: 980px;
     margin: 0 auto;
     display: flex;
     flex-direction: column;
@@ -1969,82 +1971,3 @@ footer {
     height: 44px;
     padding: 0 32px;
 }
-
-/* Ensure header is above hero overlays */
-header { position: relative; z-index: 2000; }
-
-/* Revert auth blocks to normal flow inside header */
-.header__user-actions, .header__auth-buttons {
-    position: static !important;
-    right: auto !important;
-    top: auto !important;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-/* remove debug helpers */
-
-/* Make auth blocks fixed in header right corner to avoid layout collisions */
-.header-container { position: relative; }
-.header__user-actions, .header__auth-buttons {
-    position: absolute;
-    right: 64px;
-    top: 32px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-/* On small screens keep normal flow */
-@media (max-width: 900px) {
-    .header__user-actions, .header__auth-buttons {
-        position: static;
-        right: auto;
-        top: auto;
-        margin-left: 16px;
-    }
-}
-
-/* Final header overrides - ensure server-side blocks are visible and aligned */
-.header-container {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important; /* restore original spacing */
-}
-.header__logo {
-    margin-right: 16px;
-}
-.header__nav {
-    flex: 1 1 auto !important;
-    display: flex !important;
-    justify-content: center !important; /* center the nav */
-}
-.header__nav ul {
-    list-style: none !important; /* remove bullets/dots */
-    display: flex !important;
-    gap: 24px !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    align-items: center !important;
-}
-.header__auth-buttons, .header__user-actions {
-    position: static !important;
-    margin-left: 0 !important; /* rely on space-between to push right */
-    display: flex !important;
-    align-items: center !important;
-    gap: 12px !important;
-    visibility: visible !important;
-    opacity: 1 !important;
-}
-.user-icon, .cart-icon {
-    width: 38px !important;
-    height: 38px !important;
-}
-.user-icon img, .cart-icon img {
-    width: 100% !important;
-    height: 100% !important;
-    display: block !important;
-}
-/* end final header overrides */
-
