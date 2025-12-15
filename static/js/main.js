@@ -15,9 +15,16 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
     if (logoutButton) {
-        logoutButton.addEventListener('click', function(e) {
-            e.preventDefault();
-            window.location.href = '/';
+        // Ранее здесь перехватывали клик и просто редиректили на '/' — это оставляло пользователя залогиненным.
+        // Теперь позволяем перейти по реальному href кнопки (например, '{% url "logout" %}'), чтобы Django выполнил логаут.
+        logoutButton.addEventListener('click', function() {
+            // Если ссылка присутствует, просто перейдём на её href (не блокируем поведение формы/ссылки).
+            // Используем явный переход, чтобы поведение было одинаково для кнопок и ссылок.
+            const href = this.getAttribute('href');
+            if (href) {
+                // Не предотвращаем событие — делаем переход по href чтобы вызвать LogoutView на сервере
+                window.location.href = href;
+            }
         });
     }
 

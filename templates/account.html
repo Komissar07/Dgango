@@ -38,7 +38,7 @@
                 </div>
               {% empty %}
                 <div class="order-table-row">
-                  <div class="order-table-cell" colspan="3">No orders found.</div>
+                  <div class="order-table-cell">No orders found.</div>
                 </div>
               {% endfor %}
             </div>
@@ -77,8 +77,10 @@
                           required></textarea>
               </div>
               <button type="submit" class="button button--primary button--full-width">Save</button>
-              <a href="{% url 'logout' %}" class="button button--secondary button--full-width"
-                 id="logout-button">Logout</a>
+            </form>
+            <form id="logout-form" method="post" action="{% url 'logout' %}">
+              {% csrf_token %}
+              <button type="submit" class="button button--secondary button--full-width" id="logout-button">Logout</button>
             </form>
           </div>
         </div>
