@@ -11,18 +11,21 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
     if (loginForm) {
-        loginForm.addEventListener('submit', function(e) {
-            e.preventDefault();
-            localStorage.setItem('isLoggedIn', 'true');
-            const nextUrl = new URLSearchParams(window.location.search).get('next');
-            window.location.href = nextUrl || 'home.html';
-        });
+        // Перехватываем отправку только для тестовой/клиентской симуляции
+        if (loginForm.dataset.clientLogin === 'true') {
+            loginForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                localStorage.setItem('isLoggedIn', 'true');
+                const nextUrl = new URLSearchParams(window.location.search).get('next');
+                window.location.href = nextUrl || '/';
+            });
+        }
     }
     if (logoutButton) {
         logoutButton.addEventListener('click', function(e) {
             e.preventDefault();
             localStorage.removeItem('isLoggedIn');
-            window.location.href = 'home.html';
+            window.location.href = '/';
         });
     }
     checkLoginStatus();
