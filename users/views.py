@@ -8,13 +8,17 @@ from django.urls import reverse_lazy
 from django.utils.decorators import method_decorator
 from django.views import View
 from django.views.generic import TemplateView
+from django.views.generic.edit import FormView
 from rest_framework import generics, permissions
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
 from .forms import PasswordChangeForm, ProfileEditForm, RegisterForm
 from .serializers import UserSerializer
 
+import logging
+
 User = get_user_model()
+logger = logging.getLogger(__name__)
 
 
 class RegisterAPIView(generics.CreateAPIView):
@@ -58,51 +62,32 @@ class LoginPageView(LoginView):
     template_name = "login.html"
 
 
-class RegisterPageView(View):
-    """
-    Представление страницы регистрации (веб).
+class RegisterPageView(FormView):
+    """Страница регистрации (FormView).
 
-    GET: Отображает форму регистрации.
-    POST: Обрабатывает регистрацию нового пользователя.
+    Использует RegisterForm, сохраняет пользователя и логинит его.
     """
-
     template_name = "register.html"
+    form_class = RegisterForm
+    success_url = reverse_lazy("home")
 
-    def get(self, request):
-        """
-        Отображает форму регистрации.
-
-        Args:
-            request: HTTP запрос
-
-        Returns:
-            HttpResponse с формой регистрации
-        """
+    def dispatch(self, request, *args, **kwargs):
         if request.user.is_authenticated:
             return redirect("home")
-        form = RegisterForm()
-        return render(request, self.template_name, {"form": form})
+        return super().dispatch(request, *args, **kwargs)
 
-    def post(self, request):
-        """
-        Обрабатывает регистрацию нового пользователя.
+    def form_valid(self, form):
+        user = form.save()
+        login(self.request, user)
+        messages.success(self.request, f"Добро пожаловать, {user.username}!")
+        return super().form_valid(form)
 
-        Args:
-            request: HTTP запрос с данными формы
-
-        Returns:
-            HttpResponse с редиректом на главную или форму с ошибками
-        """
-        if request.user.is_authenticated:
-            return redirect("home")
-
-        form = RegisterForm(request.POST)
-        if form.is_valid():
-            user = form.save()
-            login(request, user)  # Автоматический вход после регистрации
-            messages.success(request, f"Добро пожаловать, {user.username}!")
-            return redirect("home")
-        return render(request, self.template_name, {"form": form})
+    def form_invalid(self, form):
+        logger.error('Register form invalid: %s', form.errors.as_json())
+        for field, errs in form.errors.items():
+            for e in errs:
+                messages.error(self.request, f"{field}: {e}")
+        return super().form_invalid(form)
 
 
 class LogoutPageView(LogoutView):
