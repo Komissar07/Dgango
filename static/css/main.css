@@ -100,6 +100,7 @@ header {
     gap: 24px;
     margin: 0;
     padding: 0;
+    list-style: none; /* remove bullets/dots */
 }
 
 .header__nav a {
@@ -2010,21 +2011,27 @@ header { position: relative; z-index: 2000; }
 .header-container {
     display: flex !important;
     align-items: center !important;
-    justify-content: flex-start !important;
-    gap: 24px !important;
+    justify-content: space-between !important; /* restore original spacing */
+}
+.header__logo {
+    margin-right: 16px;
 }
 .header__nav {
     flex: 1 1 auto !important;
+    display: flex !important;
+    justify-content: center !important; /* center the nav */
 }
 .header__nav ul {
+    list-style: none !important; /* remove bullets/dots */
     display: flex !important;
     gap: 24px !important;
     margin: 0 !important;
     padding: 0 !important;
+    align-items: center !important;
 }
 .header__auth-buttons, .header__user-actions {
     position: static !important;
-    margin-left: auto !important;
+    margin-left: 0 !important; /* rely on space-between to push right */
     display: flex !important;
     align-items: center !important;
     gap: 12px !important;
