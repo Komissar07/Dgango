@@ -55,7 +55,6 @@ header {
     height: 100px;
     padding: 32px 64px;
     background-color: var(--background-header);
-    border-bottom: 1px solid var(--border-default);
     display: flex;
     justify-content: center;
     align-items: center;
