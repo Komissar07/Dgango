@@ -2,7 +2,6 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // --- General logic for all pages (Login/Logout Simulation - CLIENT ONLY) ---
     const loginForm = document.getElementById('login-form');
-    const logoutButton = document.getElementById('logout-button');
 
     if (loginForm) {
         // Перехватываем отправку только для тестовой/клиентской симуляции
@@ -13,19 +12,6 @@ document.addEventListener('DOMContentLoaded', function() {
                 window.location.href = nextUrl || '/';
             });
         }
-    }
-    if (logoutButton) {
-        // Ранее здесь перехватывали клик и просто редиректили на '/' — это оставляло пользователя залогиненным.
-        // Теперь позволяем перейти по реальному href кнопки (например, '{% url "logout" %}'), чтобы Django выполнил логаут.
-        logoutButton.addEventListener('click', function() {
-            // Если ссылка присутствует, просто перейдём на её href (не блокируем поведение формы/ссылки).
-            // Используем явный переход, чтобы поведение было одинаково для кнопок и ссылок.
-            const href = this.getAttribute('href');
-            if (href) {
-                // Не предотвращаем событие — делаем переход по href чтобы вызвать LogoutView на сервере
-                window.location.href = href;
-            }
-        });
     }
 
 

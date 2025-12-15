@@ -16,6 +16,7 @@ from .forms import PasswordChangeForm, ProfileEditForm, RegisterForm
 from .serializers import UserSerializer
 
 import logging
+from django.conf import settings
 
 User = get_user_model()
 logger = logging.getLogger(__name__)
@@ -94,10 +95,32 @@ class LogoutPageView(LogoutView):
     """
     Представление выхода из системы (веб).
 
-    После выхода перенаправляет на главную страницу.
+    Для корректного перенаправления на главную после выхода указываем `next_page`.
     """
 
-    template_name = "home.html"
+    # Перенаправлять на URL с именем 'home' после logout
+    next_page = reverse_lazy('home')
+
+    # Явно обрабатываем POST и GET — вызов logout и редирект на главную
+    def post(self, request, *args, **kwargs):
+        from django.contrib.auth import logout
+        logger.warning('LogoutPageView POST called for user: %s', request.user)
+        logout(request)
+        logger.warning('User logged out; redirecting to home')
+        # Создаём ответ-редирект и удаляем cookie сессии на клиенте — это надёжно завершит сессию в браузере
+        response = redirect('home')
+        response.delete_cookie(settings.SESSION_COOKIE_NAME)
+        return response
+
+    def get(self, request, *args, **kwargs):
+        # Чтобы GET тоже перенаправлял (на случай, если форма делает GET или ссылка ведёт сюда)
+        from django.contrib.auth import logout
+        logger.warning('LogoutPageView GET called for user: %s', request.user)
+        logout(request)
+        logger.warning('User logged out (GET); redirecting to home')
+        response = redirect('home')
+        response.delete_cookie(settings.SESSION_COOKIE_NAME)
+        return response
 
 @method_decorator(login_required, name="dispatch")
 class AccountPageView(View):
