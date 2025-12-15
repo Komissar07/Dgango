@@ -39,24 +39,34 @@
         </ul>
       </nav>
 
-      <!-- Block for unauthorized user -->
-      <div class="header__auth-buttons" id="auth-guest">
-        <a href="{% url 'login' %}" class="button button--secondary">Sign in</a>
-        <a href="{% url 'register' %}" class="button button--primary">Register</a>
-      </div>
-
-      <!-- Block for authorized user -->
-      <div class="header__user-actions" id="auth-user">
+      {% if user.is_authenticated %}
+      <div class="header__user-actions">
         <a href="{% url 'account' %}" class="user-icon" aria-label="My Account">
           <img src="{% static 'img/icons/User_alt.svg' %}" alt="User Account">
         </a>
         <a href="{% url 'cart' %}" class="cart-icon" aria-label="Shopping Cart">
           <img src="{% static 'img/icons/Shopping_bag.svg' %}" alt="Shopping Cart">
         </a>
-
       </div>
+      {% else %}
+      <div class="header__auth-buttons">
+        <a href="{% url 'login' %}" class="button button--secondary">Sign in</a>
+        <a href="{% url 'register' %}" class="button button--primary">Register</a>
+      </div>
+      {% endif %}
+
     </div>
   </header>
+
+  {% if messages %}
+    <div class="messages-container">
+      <div class="container">
+        {% for message in messages %}
+          <div class="alert {{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
 
   <!-- Main Content -->
   <main>
@@ -79,7 +89,7 @@
   </footer>
 
   <!-- Link to your main JavaScript file -->
-  <script src="{% static 'js/main.js' %}?v=2"></script>
+  <script src="{% static 'js/main.js' %}?v=3"></script>
   {% block extra_js %}{% endblock %}
 </body>
 </html>
