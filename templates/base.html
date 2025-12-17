@@ -4,7 +4,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Register | Hop & Barley</title>
+  <title>{% block title %}Hop & Barley{% endblock %}</title>
+  <link rel="icon" href="{% static 'img/logo.svg' %}" type="image/svg+xml">
 
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -40,19 +41,19 @@
       </nav>
 
       {% if user.is_authenticated %}
-      <div class="header__user-actions">
-        <a href="{% url 'account' %}" class="user-icon" aria-label="My Account">
-          <img src="{% static 'img/icons/User_alt.svg' %}" alt="User Account">
-        </a>
-        <a href="{% url 'cart' %}" class="cart-icon" aria-label="Shopping Cart">
-          <img src="{% static 'img/icons/Shopping_bag.svg' %}" alt="Shopping Cart">
-        </a>
-      </div>
+        <div class="header__user-actions">
+          <a href="{% url 'account' %}" class="user-icon" aria-label="My Account">
+            <img src="{% static 'img/icons/User_alt.svg' %}" alt="User Account">
+          </a>
+          <a href="{% url 'cart' %}" class="cart-icon" aria-label="Shopping Cart">
+            <img src="{% static 'img/icons/Shopping_bag.svg' %}" alt="Shopping Cart">
+          </a>
+        </div>
       {% else %}
-      <div class="header__auth-buttons">
-        <a href="{% url 'login' %}" class="button button--secondary">Sign in</a>
-        <a href="{% url 'register' %}" class="button button--primary">Register</a>
-      </div>
+        <div class="header__auth-buttons">
+          <a href="{% url 'login' %}" class="button button--secondary">Sign in</a>
+          <a href="{% url 'register' %}" class="button button--primary">Register</a>
+        </div>
       {% endif %}
 
     </div>
