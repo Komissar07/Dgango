@@ -744,6 +744,8 @@ footer {
     border-radius: 8px;
     display: flex;
     flex-direction: column;
+    align-items: center;
+    gap: 24px;
 }
 
 .auth-container--forgot-password .auth-form {
