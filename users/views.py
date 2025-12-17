@@ -7,10 +7,8 @@ from django.shortcuts import redirect, render
 from django.urls import reverse_lazy
 from django.utils.decorators import method_decorator
 from django.views import View
-from django.views.generic import TemplateView
 from django.views.generic.edit import FormView
 from rest_framework import generics, permissions
-from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
 from .forms import PasswordChangeForm, ProfileEditForm, RegisterForm
 from .serializers import UserSerializer
@@ -122,6 +120,7 @@ class LogoutPageView(LogoutView):
         response.delete_cookie(settings.SESSION_COOKIE_NAME)
         return response
 
+
 @method_decorator(login_required, name="dispatch")
 class AccountPageView(View):
     """
@@ -145,16 +144,16 @@ class AccountPageView(View):
             HttpResponse с личным кабинетом
         """
         orders = request.user.orders.all()
-        
+
         # Фильтрация заказов по статусу
         status_filter = request.GET.get("status")
         if status_filter:
             orders = orders.filter(status=status_filter)
-        
+
         # Сортировка заказов
         order_by = request.GET.get("order_by", "-created_at")
         orders = orders.order_by(order_by)
-        
+
         context = {
             "orders": orders,
             "profile_form": ProfileEditForm(instance=request.user),
@@ -174,7 +173,7 @@ class AccountPageView(View):
             HttpResponse с обновленным личным кабинетом
         """
         action = request.POST.get("action")
-        
+
         if action == "edit_profile":
             form = ProfileEditForm(request.POST, instance=request.user)
             if form.is_valid():
@@ -189,7 +188,7 @@ class AccountPageView(View):
                     "password_form": PasswordChangeForm(user=request.user),
                 }
                 return render(request, self.template_name, context)
-        
+
         elif action == "change_password":
             form = PasswordChangeForm(user=request.user, data=request.POST)
             if form.is_valid():
@@ -204,7 +203,7 @@ class AccountPageView(View):
                     "password_form": form,
                 }
                 return render(request, self.template_name, context)
-        
+
         return redirect("account")
 
 
@@ -218,3 +217,25 @@ class ForgotPasswordView(PasswordResetView):
     template_name = "forgot_password.html"
     email_template_name = "registration/password_reset_email.html"
     success_url = reverse_lazy("password_reset_done")
+
+    def form_valid(self, form):
+        """
+        Переопределяем form_valid чтобы явно передать domain_override с портом.
+        Это гарантирует, что переменная {{ domain }} в шаблоне будет содержать порт.
+        """
+        # Получаем хост и добавляем порт 8000 для локальной разработки
+        host = self.request.get_host()
+        if ':' not in host:
+            domain_with_port = f"{host}:8000"
+        else:
+            domain_with_port = host
+
+        # Отправляем письмо с явно указанным domain
+        form.save(
+            domain_override=domain_with_port,
+            use_https=self.request.is_secure(),
+        )
+
+        # Вызываем FormView.form_valid напрямую, чтобы избежать повторного вызова form.save()
+        # в PasswordResetView.form_valid()
+        return FormView.form_valid(self, form)
