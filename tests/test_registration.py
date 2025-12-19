@@ -1,5 +1,5 @@
-from django.test import TestCase, Client
 from django.contrib.auth import get_user_model
+from django.test import Client, TestCase
 from django.urls import reverse
 
 User = get_user_model()
@@ -23,9 +23,8 @@ class RegistrationTest(TestCase):
                 'email': 'testreg@example.com',
                 'password1': 'RegPass12345',
                 'password2': 'RegPass12345'
-            }, 
+            },
             follow=True
         )
         self.assertEqual(resp.status_code, 200)
         self.assertTrue(User.objects.filter(username='testreg').exists())
-

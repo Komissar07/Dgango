@@ -1,5 +1,6 @@
 import pytest
 from django.contrib.auth import get_user_model
+
 from products.models import Category, Product
 
 User = get_user_model()

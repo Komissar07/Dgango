@@ -1,7 +1,8 @@
 from django.contrib.auth import get_user_model
 from django.test import TestCase
-from products.models import Category, Product
+
 from orders.models import Order
+from products.models import Category, Product
 
 User = get_user_model()
 

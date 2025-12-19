@@ -1,8 +1,8 @@
 from django.contrib.auth import get_user_model
-from django.test import TestCase, Client
-from django.urls import reverse
-from products.models import Category, Product
+from django.test import Client, TestCase
+
 from orders.models import Order
+from products.models import Category, Product
 
 User = get_user_model()
 
@@ -16,7 +16,7 @@ class AdminTests(TestCase):
             password='adminpass'
         )
         self.client = Client()
-        
+
         # Создаем тестовые данные
         self.category = Category.objects.create(name="Hops", slug="hops")
         self.product = Product.objects.create(
@@ -36,7 +36,7 @@ class AdminTests(TestCase):
         """Тест входа в админку"""
         # Просто проверяем, что суперпользователь создан
         self.assertTrue(self.superuser.is_superuser)
-        
+
     def test_models_str_methods(self):
         """Тест строковых представлений моделей"""
         # Проверяем строковые представления

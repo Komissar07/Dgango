@@ -25,4 +25,3 @@ class CartItemSerializer(serializers.Serializer):
         """
         product = obj["product"]
         return {"id": product.id, "name": product.name, "price": product.price}
-

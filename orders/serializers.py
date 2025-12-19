@@ -1,6 +1,7 @@
 """Сериализаторы для заказов."""
 from django.db import transaction
 from rest_framework import serializers
+
 from .models import Order, OrderItem
 
 
@@ -59,4 +60,3 @@ class OrderSerializer(serializers.ModelSerializer):
                 product.save()
             order.recalc_total()
         return order
-

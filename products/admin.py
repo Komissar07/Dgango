@@ -1,7 +1,9 @@
 from django.contrib import admin
-from django.db.models import Count, Sum, Q
+from django.db.models import Count, Q, Sum
 from django.utils.html import format_html
+
 from orders.models import OrderItem
+
 from .models import Category, Product
 
 
@@ -19,6 +21,7 @@ class CategoryAdmin(admin.ModelAdmin):
     def products_count(self, obj):
         """Количество товаров в категории."""
         return obj.products.count()
+
     products_count.short_description = "Товаров"
 
 
@@ -52,6 +55,7 @@ class ProductAdmin(admin.ModelAdmin):
         ).aggregate(
             total=Sum("quantity")
         )["total"] or 0
+
     sales_count.short_description = "Продано"
 
     def revenue(self, obj):
@@ -63,6 +67,7 @@ class ProductAdmin(admin.ModelAdmin):
             total=Sum("price")
         )["total"] or 0
         return f"{revenue:.2f} ₽" if revenue else "0.00 ₽"
+
     revenue.short_description = "Выручка"
 
     def top_products_analytics(self, obj):
@@ -83,16 +88,17 @@ class ProductAdmin(admin.ModelAdmin):
         html += "<tr><th style='text-align: left; padding: 5px;'>Продукт</th>"
         html += "<th style='text-align: right; padding: 5px;'>Продано</th>"
         html += "<th style='text-align: right; padding: 5px;'>Выручка</th></tr>"
-        
+
         for product in top_products:
             html += f"<tr>"
             html += f"<td style='padding: 5px;'>{product['product__name']}</td>"
             html += f"<td style='text-align: right; padding: 5px;'>{product['total_sold']}</td>"
             html += f"<td style='text-align: right; padding: 5px;'>{product['total_revenue']:.2f} ₽</td>"
             html += f"</tr>"
-        
+
         html += "</table></div>"
         return format_html(html)
+
     top_products_analytics.short_description = "Топ-продукты"
 
     fieldsets = (
@@ -110,7 +116,7 @@ class ProductAdmin(admin.ModelAdmin):
     def changelist_view(self, request, extra_context=None):
         """Добавляет аналитику на страницу списка продуктов."""
         extra_context = extra_context or {}
-        
+
         # Топ-5 продуктов по продажам
         top_products = OrderItem.objects.filter(
             order__status__in=["paid", "shipped", "delivered"]
@@ -122,6 +128,5 @@ class ProductAdmin(admin.ModelAdmin):
         ).order_by("-total_sold")[:5]
 
         extra_context["top_products"] = top_products
-        
-        return super().changelist_view(request, extra_context=extra_context)
 
+        return super().changelist_view(request, extra_context=extra_context)

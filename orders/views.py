@@ -7,10 +7,12 @@ from rest_framework import permissions, status, viewsets
 from rest_framework.response import Response
 
 from cart.views import Cart
+
 from .forms import CheckoutForm
 from .models import Order, OrderItem
 from .serializers import OrderSerializer
-from .utils import send_order_confirmation_email, send_order_notification_to_admin
+from .utils import (send_order_confirmation_email,
+                    send_order_notification_to_admin)
 
 
 class IsOwner(permissions.BasePermission):
@@ -94,21 +96,21 @@ class OrderViewSet(viewsets.ModelViewSet):
             if instance.status == Order.STATUS_CANCELLED:
                 from rest_framework.exceptions import ValidationError
                 raise ValidationError({"status": "Нельзя изменить статус отмененного заказа."})
-            
+
             if instance.status == Order.STATUS_DELIVERED:
                 from rest_framework.exceptions import ValidationError
                 raise ValidationError({"status": "Нельзя изменить статус доставленного заказа."})
-            
+
             # Пользователь может отменить только pending заказ
             if new_status == Order.STATUS_CANCELLED and instance.status != Order.STATUS_PENDING:
                 from rest_framework.exceptions import ValidationError
                 raise ValidationError({"status": "Можно отменить только заказ со статусом 'pending'."})
-            
+
             instance.status = new_status
             instance.save(update_fields=["status"])
             serializer = self.get_serializer(instance)
             return Response(serializer.data)
-        
+
         # Для других полей используем стандартное обновление
         serializer = self.get_serializer(instance, data=request.data, partial=partial)
         serializer.is_valid(raise_exception=True)
@@ -131,14 +133,14 @@ class OrderViewSet(viewsets.ModelViewSet):
             Response со статусом 204 No Content
         """
         instance = self.get_object()
-        
+
         if instance.status != Order.STATUS_PENDING:
             from rest_framework.exceptions import ValidationError
             raise ValidationError({"detail": "Можно отменить только заказ со статусом 'pending'."})
-        
+
         instance.status = Order.STATUS_CANCELLED
         instance.save(update_fields=["status"])
-        
+
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
@@ -202,11 +204,12 @@ class CheckoutView(View):
         # Проверяем наличие товаров на складе
         for item in cart.items():
             if item["quantity"] > item["product"].stock:
-                messages.error(request, f"Not enough stock for {item['product'].name}. Available: {item['product'].stock}")
+                messages.error(request,
+                               f"Not enough stock for {item['product'].name}. Available: {item['product'].stock}")
                 return redirect("cart")
 
         address = f"{form.cleaned_data['full_name']}, {form.cleaned_data['phone']}, {form.cleaned_data['city']}, {form.cleaned_data['address']}"
-        
+
         # Используем транзакцию для атомарности операции
         with transaction.atomic():
             order = Order.objects.create(
@@ -227,13 +230,12 @@ class CheckoutView(View):
                 item["product"].save()
 
             order.recalc_total()
-        
+
         cart.clear()
-        
+
         # Отправляем email уведомления
         send_order_confirmation_email(order)
         send_order_notification_to_admin(order)
-        
+
         messages.success(request, f"Order #{order.id} created.")
         return redirect("home")
-

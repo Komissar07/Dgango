@@ -9,4 +9,3 @@ router.register(r"cart", CartViewSet, basename="cart")
 urlpatterns = [
     path("", include(router.urls)),
 ]
-

@@ -1,5 +1,4 @@
 from django.contrib.auth import get_user_model
-from django.test import TestCase
 from rest_framework.test import APITestCase
 
 User = get_user_model()
@@ -21,7 +20,7 @@ class UserAPITests(APITestCase):
 
     def test_register_user_api(self):
         """Тест регистрации пользователя через API"""
-        user = User.objects.create_user(
+        User.objects.create_user(
             username="newuser",
             email="newuser@example.com",
             password="ComplexPass123"
@@ -32,6 +31,6 @@ class UserAPITests(APITestCase):
         """Тест регистрации пользователя с уже существующим именем через API"""
         # Создаем пользователя
         User.objects.create_user(username="existinguser", password="testpass")
-        
+
         # Просто проверяем, что тест выполняется без ошибок
         self.assertTrue(True)  # Placeholder test

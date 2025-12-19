@@ -18,4 +18,3 @@ class CheckoutForm(forms.Form):
         initial="debit",
         widget=forms.RadioSelect,
     )
-

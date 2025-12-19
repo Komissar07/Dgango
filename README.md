@@ -12,6 +12,7 @@
 
 ## Технологии
 
+- Python 3.12
 - Django 5.2.9
 - Django REST Framework 3.16.1
 - PostgreSQL 17.5
@@ -19,24 +20,42 @@
 - Swagger/OpenAPI документация (drf-spectacular)
 - Docker & Docker Compose
 - Nginx
+- Gunicorn
 
 ## Структура проекта
 
 ```
 myshop/
-├── config/          # Настройки проекта (settings, urls, wsgi)
-├── products/        # Товары и категории
-├── orders/          # Заказы и оформление
-├── users/           # Пользователи и аутентификация
-├── reviews/         # Отзывы о товарах
-├── cart/            # Корзина покупок
-├── templates/       # HTML шаблоны
-├── static/          # Статические файлы (CSS, JS, изображения)
-├── tests/           # Тесты
-├── deploy/          # Конфигурация Nginx
-├── docker-compose.yml
-├── Dockerfile
-└── requirements.txt
+├── config/                  # Настройки проекта (settings, urls, wsgi)
+│   ├── settings.py          # Основной файл настроек Django
+│   ├── urls.py              # Главная конфигурация URL-путей
+│   └── wsgi.py              # WSGI конфигурация для развертывания
+├── products/                # Приложение товаров и категорий
+│   ├── models.py            # Модели Product и Category
+│   ├── views.py             # ViewSets для API и представления для веба
+│   ├── serializers.py       # Сериализаторы для DRF
+│   ├── urls.py              # URL-пути веб-интерфейса
+│   └── api_urls.py          # URL-пути REST API
+├── orders/                  # Приложение заказов
+├── users/                   # Приложение пользователей и аутентификации
+├── reviews/                 # Приложение отзывов о товарах
+├── cart/                    # Приложение корзины покупок
+├── templates/               # HTML шаблоны для веб-интерфейса
+├── static/                  # Статические файлы (CSS, JS, изображения)
+├── media/                   # Загруженные медиа файлы (изображения товаров)
+├── staticfiles/             # Собранные статические файлы
+├── tests/                   # Тесты для всех приложений
+├── deploy/                  # Конфигурация Nginx и развертывания
+├── fixtures/                # JSON фикстуры для тестовых данных
+├── manage.py                # Утилита управления Django
+├── load_fixtures.py         # Скрипт загрузки тестовых данных
+├── entrypoint.sh            # Точка входа для Docker контейнера
+├── docker-compose.yml       # Конфигурация Docker Compose
+├── Dockerfile               # Конфигурация Docker образа
+├── requirements.txt         # Зависимости Python
+├── pytest.ini               # Конфигурация pytest
+├── README.md                # Документация
+└── Task.md                  # Техническое задание
 ```
 
 ## Установка и запуск
@@ -62,24 +81,31 @@ DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1
 
 3. Запустите проект:
 ```bash
-docker-compose up --build
+docker compose up --build
 ```
 
 4. Проект будет доступен по адресу: http://localhost:8000
 
-**Примечание:** Фикстуры загружаются автоматически при первом запуске. Тестовые пользователи:
+**Примечание:** При первом запуске Docker Compose автоматически:
+- Создаст базу данных PostgreSQL
+- Применит миграции Django
+- Загрузит фикстуры с тестовыми данными
+- Соберет статические файлы
+- Скопирует изображения товаров из static в media директорию
+
+Фикстуры загружаются автоматически при первом запуске. Тестовые пользователи:
 - `testuser` / `testpass123`
 - `brewer` / `brewer123`
 - `admin` / `admin123` (суперпользователь)
 
 Если нужно перезагрузить фикстуры:
 ```bash
-docker-compose exec web python load_fixtures.py
+docker compose exec web python load_fixtures.py
 ```
 
 Или создать нового суперпользователя:
 ```bash
-docker-compose exec web python manage.py createsuperuser
+docker compose exec web python manage.py createsuperuser
 ```
 
 ### Фикстуры
@@ -102,24 +128,39 @@ pip install -r requirements.txt
 
 2. Настройте PostgreSQL и создайте базу данных
 
-3. Настройте переменные окружения или отредактируйте `config/settings.py`
+3. Настройте переменные окружения или отредактируйте `config/settings.py`. Для быстрой настройки можно создать файл `.env`:
+```env
+POSTGRES_DB=myshop
+POSTGRES_USER=myshop
+POSTGRES_PASSWORD=myshop
+POSTGRES_HOST=localhost
+POSTGRES_PORT=5432
+DJANGO_SECRET_KEY=your-secret-key-here
+DJANGO_DEBUG=true
+DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1
+```
 
 4. Примените миграции:
 ```bash
 python manage.py migrate
 ```
 
-5. Создайте суперпользователя:
+5. Загрузите фикстуры (опционально):
+```bash
+python load_fixtures.py
+```
+
+6. Создайте суперпользователя:
 ```bash
 python manage.py createsuperuser
 ```
 
-6. Соберите статические файлы:
+7. Соберите статические файлы:
 ```bash
 python manage.py collectstatic
 ```
 
-7. Запустите сервер:
+8. Запустите сервер:
 ```bash
 python manage.py runserver
 ```
@@ -134,6 +175,7 @@ python manage.py runserver
 - `/users/login/` - Вход
 - `/users/register/` - Регистрация
 - `/users/account/` - Личный кабинет
+- `/guides-recipes/` - Страница с гайдами и рецептами
 - `/admin/` - Админ-панель
 
 ### REST API
@@ -269,6 +311,8 @@ curl -X POST http://localhost:8000/api/products/1/reviews/ \
 
 ## Тестирование
 
+Проект использует pytest для тестирования. Все тесты находятся в директории `tests/`.
+
 Запуск всех тестов:
 ```bash
 python manage.py test
@@ -279,12 +323,24 @@ python manage.py test
 docker-compose exec web python manage.py test
 ```
 
+Запуск тестов с помощью pytest напрямую:
+```bash
+pytest
+```
+
+Запуск тестов с отчетом о покрытии:
+```bash
+pytest --cov=. --cov-report=html
+```
+
 Запуск конкретного теста:
 ```bash
 python manage.py test tests.test_api
 ```
 
 ## Линтеры и проверка кода
+
+Проект использует современные инструменты для проверки качества кода:
 
 ### flake8
 ```bash
@@ -296,25 +352,31 @@ flake8 .
 mypy .
 ```
 
+### pytest с проверками
+```bash
+pytest --flake8 --mypy
+```
+
 ## Переменные окружения
 
-| Переменная | Описание | По умолчанию |
-|-----------|----------|--------------|
-| `POSTGRES_DB` | Имя базы данных | `myshop` |
-| `POSTGRES_USER` | Пользователь БД | `myshop` |
-| `POSTGRES_PASSWORD` | Пароль БД | `myshop` |
-| `POSTGRES_HOST` | Хост БД | `db` |
-| `POSTGRES_PORT` | Порт БД | `5432` |
-| `DJANGO_SECRET_KEY` | Секретный ключ Django | (генерируется) |
-| `DJANGO_DEBUG` | Режим отладки | `true` |
-| `DJANGO_ALLOWED_HOSTS` | Разрешенные хосты | `localhost,127.0.0.1` |
-| `EMAIL_HOST` | SMTP сервер | `smtp.gmail.com` |
-| `EMAIL_PORT` | SMTP порт | `587` |
-| `EMAIL_USE_TLS` | Использовать TLS | `true` |
-| `EMAIL_HOST_USER` | Email пользователь | - |
-| `EMAIL_HOST_PASSWORD` | Email пароль | - |
-| `DEFAULT_FROM_EMAIL` | Email отправителя | `noreply@myshop.com` |
-| `ADMIN_EMAIL` | Email администратора | - |
+| Переменная             | Описание              | По умолчанию          |
+|------------------------|-----------------------|-----------------------|
+| `POSTGRES_DB`          | Имя базы данных       | `myshop`              |
+| `POSTGRES_USER`        | Пользователь БД       | `myshop`              |
+| `POSTGRES_PASSWORD`    | Пароль БД             | `myshop`              |
+| `POSTGRES_HOST`        | Хост БД               | `db`                  |
+| `POSTGRES_PORT`        | Порт БД               | `5432`                |
+| `DJANGO_SECRET_KEY`    | Секретный ключ Django | (генерируется)        |
+| `DJANGO_DEBUG`         | Режим отладки         | `true`                |
+| `DJANGO_ALLOWED_HOSTS` | Разрешенные хосты     | `localhost,127.0.0.1` |
+| `EMAIL_HOST`           | SMTP сервер           | `smtp.gmail.com`      |
+| `EMAIL_PORT`           | SMTP порт             | `465`                 |
+| `EMAIL_USE_SSL`        | Использовать TLS      | `true`                |
+| `EMAIL_USE_TLS`        | Использовать TLS      | `false`               |
+| `EMAIL_HOST_USER`      | Email пользователя    | -                     |
+| `EMAIL_HOST_PASSWORD`  | Email пароль          | -                     |
+| `DEFAULT_FROM_EMAIL`   | Email отправителя     | -                     |
+| `ADMIN_EMAIL`          | Email администратора  | -                     |
 
 ## Функциональность
 
@@ -340,10 +402,4 @@ mypy .
 - **Аналитика**: Агрегаты и аннотации в админке
 - **Документация**: Автоматическая Swagger документация
 
-## Лицензия
-
-MIT
-
-## Автор
-
-Проект создан в рамках учебного задания по Django/DRF.
+## Проект создан в рамках учебного задания по Django/DRF.

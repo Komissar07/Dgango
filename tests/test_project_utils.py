@@ -1,7 +1,8 @@
-from django.test import TestCase
-from products.models import Category, Product
-from orders.models import Order, OrderItem
 from django.contrib.auth import get_user_model
+from django.test import TestCase
+
+from orders.models import Order, OrderItem
+from products.models import Category, Product
 
 User = get_user_model()
 
@@ -29,7 +30,7 @@ class ProjectUtilsTests(TestCase):
             stock=5
         )
         self.assertEqual(Product.objects.count(), initial_count + 1)
-        
+
         # Проверяем автоматическую генерацию slug
         self.assertEqual(new_product.slug, "test-product")
 
@@ -45,7 +46,7 @@ class ProjectUtilsTests(TestCase):
             quantity=2,
             price=5
         )
-        
+
         # Пересчитываем общую стоимость
         order.recalc_total()
         self.assertEqual(float(order.total_price), 10.0)

@@ -1,6 +1,7 @@
 from django.contrib import admin
-from django.db.models import Count, Sum, Avg, Q
+from django.db.models import Avg, Count, Sum
 from django.utils.html import format_html
+
 from .models import Order, OrderItem
 
 
@@ -21,6 +22,7 @@ class OrderAdmin(admin.ModelAdmin):
     def items_count(self, obj):
         """Количество позиций в заказе."""
         return obj.items.count()
+
     items_count.short_description = "Позиций"
 
     def get_queryset(self, request):
@@ -71,6 +73,7 @@ class OrderAdmin(admin.ModelAdmin):
             html += f"<li>{status_item['status']}: {status_item['count']}</li>"
         html += "</ul></div>"
         return format_html(html)
+
     analytics.short_description = "Аналитика"
 
     fieldsets = (
@@ -88,7 +91,7 @@ class OrderAdmin(admin.ModelAdmin):
     def changelist_view(self, request, extra_context=None):
         """Добавляет аналитику на страницу списка заказов."""
         extra_context = extra_context or {}
-        
+
         # Общая выручка
         total_revenue = Order.objects.filter(
             status__in=["paid", "shipped", "delivered"]
@@ -98,7 +101,7 @@ class OrderAdmin(admin.ModelAdmin):
 
         # Количество заказов
         total_orders = Order.objects.count()
-        
+
         # Средний чек
         avg_order = Order.objects.filter(
             status__in=["paid", "shipped", "delivered"]
@@ -111,6 +114,5 @@ class OrderAdmin(admin.ModelAdmin):
             "total_orders": total_orders,
             "avg_order": avg_order,
         }
-        
-        return super().changelist_view(request, extra_context=extra_context)
 
+        return super().changelist_view(request, extra_context=extra_context)

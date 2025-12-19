@@ -2,7 +2,7 @@
 
 ## Описание
 
-Проект включает готовые фикстуры для быстрого старта и тестирования. Все фикстуры соответствуют тематике интернет-магазина пивоваренных ингредиентов "Hop & Barley".
+Проект включает готовые фикстуры для быстрого старта и тестирования.
 
 ## Структура фикстур
 
@@ -61,7 +61,7 @@
 Фикстуры загружаются автоматически при первом запуске через Docker Compose:
 
 ```bash
-docker-compose up --build
+docker compose up --build
 ```
 
 Скрипт `load_fixtures.py` проверяет наличие данных и загружает фикстуры только если база данных пуста.
@@ -71,29 +71,29 @@ docker-compose up --build
 Для загрузки фикстур вручную:
 
 ```bash
-docker-compose exec web python load_fixtures.py
+docker compose exec web python load_fixtures.py
 ```
 
 Для принудительной перезагрузки (с очисткой существующих данных):
 
 ```bash
-docker-compose exec web python load_fixtures.py --force
+docker compose exec web python load_fixtures.py --force
 ```
 
 ### Загрузка отдельных фикстур
 
 ```bash
 # Пользователи
-docker-compose exec web python manage.py loaddata users/fixtures/users.json
+docker compose exec web python manage.py loaddata users/fixtures/users.json
 
 # Товары
-docker-compose exec web python manage.py loaddata products/fixtures/products.json
+docker compose exec web python manage.py loaddata products/fixtures/products.json
 
 # Заказы
-docker-compose exec web python manage.py loaddata orders/fixtures/orders.json
+docker compose exec web python manage.py loaddata orders/fixtures/orders.json
 
 # Отзывы
-docker-compose exec web python manage.py loaddata reviews/fixtures/reviews.json
+docker compose exec web python manage.py loaddata reviews/fixtures/reviews.json
 ```
 
 ## Важные замечания

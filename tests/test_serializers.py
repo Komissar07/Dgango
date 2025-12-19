@@ -1,8 +1,7 @@
-from decimal import Decimal
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 
-from products.models import Category, Product
+from products.models import Category
 from products.serializers import CategorySerializer, ProductSerializer
 
 User = get_user_model()

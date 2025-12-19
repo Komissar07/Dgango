@@ -1,4 +1,3 @@
-from django.test import TestCase
 from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
@@ -25,7 +24,7 @@ class CartAPITests(APITestCase):
         data = {"product_id": self.product.id, "quantity": 2}
         resp = self.client.post(url, data)
         self.assertEqual(resp.status_code, status.HTTP_201_CREATED)
-        
+
         # Проверяем содержимое корзины
         resp = self.client.get(url)
         self.assertEqual(len(resp.data), 1)
@@ -37,13 +36,13 @@ class CartAPITests(APITestCase):
         # Сначала добавляем товар
         url = reverse("cart-list")
         self.client.post(url, {"product_id": self.product.id, "quantity": 1})
-        
+
         # Обновляем количество
         url = reverse("cart-detail", kwargs={"pk": self.product.id})
         data = {"quantity": 3}
         resp = self.client.patch(url, data)
         self.assertEqual(resp.status_code, status.HTTP_200_OK)
-        
+
         # Проверяем обновленное содержимое корзины
         resp = self.client.get(reverse("cart-list"))
         self.assertEqual(len(resp.data), 1)
@@ -54,12 +53,12 @@ class CartAPITests(APITestCase):
         # Сначала добавляем товар
         url = reverse("cart-list")
         self.client.post(url, {"product_id": self.product.id, "quantity": 1})
-        
+
         # Удаляем товар
         url = reverse("cart-detail", kwargs={"pk": self.product.id})
         resp = self.client.delete(url)
         self.assertEqual(resp.status_code, status.HTTP_204_NO_CONTENT)
-        
+
         # Проверяем, что корзина пуста
         resp = self.client.get(reverse("cart-list"))
         self.assertEqual(len(resp.data), 0)
@@ -69,13 +68,13 @@ class CartAPITests(APITestCase):
         # Сначала добавляем товар
         url = reverse("cart-list")
         self.client.post(url, {"product_id": self.product.id, "quantity": 2})
-        
+
         # Уменьшаем количество до 0
         url = reverse("cart-detail", kwargs={"pk": self.product.id})
         data = {"quantity": 0}
         resp = self.client.patch(url, data)
         self.assertEqual(resp.status_code, status.HTTP_204_NO_CONTENT)
-        
+
         # Проверяем, что корзина пуста
         resp = self.client.get(reverse("cart-list"))
         self.assertEqual(len(resp.data), 0)

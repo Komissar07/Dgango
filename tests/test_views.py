@@ -1,5 +1,5 @@
 from django.contrib.auth import get_user_model
-from django.test import TestCase, Client
+from django.test import Client, TestCase
 from django.urls import reverse
 
 from products.models import Category, Product
@@ -12,17 +12,17 @@ class HomeViewTests(TestCase):
         self.client = Client()
         self.category = Category.objects.create(name="Hops", slug="hops")
         self.product1 = Product.objects.create(
-            name="Citra", 
-            slug="citra", 
-            price=5, 
-            category=self.category, 
+            name="Citra",
+            slug="citra",
+            price=5,
+            category=self.category,
             stock=10
         )
         self.product2 = Product.objects.create(
-            name="Cascade", 
-            slug="cascade", 
-            price=4, 
-            category=self.category, 
+            name="Cascade",
+            slug="cascade",
+            price=4,
+            category=self.category,
             stock=5
         )
 
@@ -50,7 +50,7 @@ class HomeViewTests(TestCase):
         resp = self.client.get(reverse("home"), {"order": "price_asc"})
         prices = [p.price for p in resp.context["page_obj"]]
         self.assertEqual(prices, sorted(prices))
-        
+
         # Сортировка по цене по убыванию
         resp = self.client.get(reverse("home"), {"order": "price_desc"})
         prices = [p.price for p in resp.context["page_obj"]]
@@ -62,10 +62,10 @@ class CartClassTests(TestCase):
         self.client = Client()
         self.category = Category.objects.create(name="Hops", slug="hops")
         self.product = Product.objects.create(
-            name="Citra", 
-            slug="citra", 
-            price=5, 
-            category=self.category, 
+            name="Citra",
+            slug="citra",
+            price=5,
+            category=self.category,
             stock=10
         )
 
@@ -82,7 +82,7 @@ class CartClassTests(TestCase):
         cart = Cart(self.client)
         cart.set(self.product.id, 3)
         self.assertEqual(cart.data[str(self.product.id)], 3)
-        
+
         # Установка количества <= 0 должна удалить товар
         cart.set(self.product.id, 0)
         self.assertNotIn(str(self.product.id), cart.data)
@@ -93,7 +93,7 @@ class CartClassTests(TestCase):
         cart = Cart(self.client)
         cart.add(self.product.id, 1)
         self.assertIn(str(self.product.id), cart.data)
-        
+
         cart.remove(self.product.id)
         self.assertNotIn(str(self.product.id), cart.data)
 
@@ -102,7 +102,7 @@ class CartClassTests(TestCase):
         from cart.views import Cart
         cart = Cart(self.client)
         cart.add(self.product.id, 2)
-        
+
         items = list(cart.items())
         self.assertEqual(len(items), 1)
         self.assertEqual(items[0]["product"], self.product)
@@ -114,7 +114,7 @@ class CartClassTests(TestCase):
         from cart.views import Cart
         cart = Cart(self.client)
         cart.add(self.product.id, 2)
-        
+
         total = cart.total()
         self.assertEqual(float(total), 10.0)  # 2 * 5
 
@@ -124,6 +124,6 @@ class CartClassTests(TestCase):
         cart = Cart(self.client)
         cart.add(self.product.id, 1)
         self.assertTrue(cart.data)
-        
+
         cart.clear()
         self.assertFalse(cart.data)

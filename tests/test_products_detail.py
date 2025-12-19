@@ -1,5 +1,4 @@
-from django.test import TestCase, Client
-from django.urls import reverse
+from django.test import Client, TestCase
 
 from products.models import Category, Product
 
@@ -9,10 +8,10 @@ class ProductDetailViewTests(TestCase):
         self.client = Client()
         self.category = Category.objects.create(name="Hops", slug="hops")
         self.product = Product.objects.create(
-            name="Citra", 
-            slug="citra", 
-            price=5, 
-            category=self.category, 
+            name="Citra",
+            slug="citra",
+            price=5,
+            category=self.category,
             stock=10,
             description="Превосходные ароматные хмельные шишки с цитрусовыми нотками"
         )

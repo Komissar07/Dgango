@@ -3,8 +3,8 @@ from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from products.models import Category, Product
 from orders.models import Order, OrderItem
+from products.models import Category, Product
 
 User = get_user_model()
 
@@ -15,7 +15,7 @@ class OrderAPITests(APITestCase):
         self.user2 = User.objects.create_user(username="otheruser", password="testpass")
         cat = Category.objects.create(name="Hops", slug="hops")
         self.product = Product.objects.create(name="Citra", slug="citra", price=5, category=cat, stock=10)
-        
+
         # Создаем заказ для тестирования
         self.order = Order.objects.create(
             user=self.user,
@@ -94,7 +94,7 @@ class OrderAPITests(APITestCase):
         # Сначала меняем статус заказа на "delivered"
         self.order.status = Order.STATUS_DELIVERED
         self.order.save()
-        
+
         self.client.force_authenticate(user=self.user)
         url = reverse("orders-detail", kwargs={"pk": self.order.pk})
         data = {"status": "cancelled"}
@@ -115,7 +115,7 @@ class OrderAPITests(APITestCase):
         # Сначала меняем статус заказа на "shipped"
         self.order.status = Order.STATUS_SHIPPED
         self.order.save()
-        
+
         self.client.force_authenticate(user=self.user)
         url = reverse("orders-detail", kwargs={"pk": self.order.pk})
         resp = self.client.delete(url)

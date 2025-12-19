@@ -2,10 +2,11 @@
 from django.shortcuts import redirect, render
 from django.views import View
 from rest_framework import status, viewsets
-from rest_framework.response import Response
 from rest_framework.permissions import AllowAny
+from rest_framework.response import Response
 
 from products.models import Product
+
 from .serializers import CartItemSerializer
 
 
@@ -204,19 +205,19 @@ class CartViewSet(viewsets.ViewSet):
         """
         cart = Cart(request)
         quantity = request.data.get("quantity")
-        
+
         if quantity is None:
             return Response(
                 {"detail": "Поле 'quantity' обязательно."},
                 status=status.HTTP_400_BAD_REQUEST
             )
-        
+
         try:
             quantity = int(quantity)
             if quantity <= 0:
                 cart.remove(int(pk))
                 return Response(status=status.HTTP_204_NO_CONTENT)
-            
+
             cart.set(int(pk), quantity)
             # Возвращаем обновленный список товаров
             serializer = CartItemSerializer(cart.items(), many=True)
@@ -240,4 +241,3 @@ class CartViewSet(viewsets.ViewSet):
         """
         Cart(request).remove(int(pk))
         return Response(status=status.HTTP_204_NO_CONTENT)
-

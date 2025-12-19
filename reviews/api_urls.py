@@ -9,4 +9,3 @@ router.register(r"reviews", ReviewViewSet, basename="reviews")
 urlpatterns = [
     path("", include(router.urls)),
 ]
-

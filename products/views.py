@@ -1,11 +1,12 @@
 """Представления для товаров и категорий (веб и API)."""
 from django.views.generic import DetailView, ListView
-from rest_framework import filters, viewsets, permissions
+from rest_framework import filters, permissions, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
 from reviews.models import Review
 from reviews.serializers import ReviewSerializer
+
 from .models import Category, Product
 from .serializers import CategorySerializer, ProductSerializer
 
@@ -135,23 +136,23 @@ class ProductViewSet(viewsets.ModelViewSet):
                     status=403
                 )
             # Импортируем здесь, чтобы избежать циклических импортов
-            from orders.models import OrderItem
             from rest_framework.exceptions import ValidationError
-            
+
+            from orders.models import OrderItem
+
             # Проверяем, что пользователь купил этот товар
             has_purchased = OrderItem.objects.filter(
                 order__user=request.user,
                 product=product,
                 order__status__in=["paid", "shipped", "delivered"]
             ).exists()
-            
+
             if not has_purchased:
                 raise ValidationError(
                     {"detail": "Вы можете оставить отзыв только на товары, которые вы купили."}
                 )
-            
+
             serializer = ReviewSerializer(data=request.data)
             serializer.is_valid(raise_exception=True)
             serializer.save(product=product, user=request.user)
             return Response(serializer.data, status=201)
-

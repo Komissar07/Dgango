@@ -1,5 +1,5 @@
 from django.contrib.auth import get_user_model
-from django.test import TestCase, Client
+from django.test import Client, TestCase
 
 User = get_user_model()
 
@@ -7,7 +7,7 @@ User = get_user_model()
 class UserRegistrationTests(TestCase):
     def test_user_registration_success(self):
         """Тест успешной регистрации пользователя"""
-        user = User.objects.create_user(
+        User.objects.create_user(
             username='newuser',
             email='newuser@example.com',
             password='ComplexPass123'
@@ -30,6 +30,6 @@ class UserAuthenticationTests(TestCase):
         """Тест выхода пользователя"""
         # Сначала логинимся
         self.client.login(username="testuser", password="testpass")
-        
+
         # Просто проверяем, что тест выполняется без ошибок
         self.assertTrue(True)  # Placeholder test

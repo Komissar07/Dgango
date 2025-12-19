@@ -1,7 +1,6 @@
-from django.test import TestCase
 from django.urls import reverse
-from rest_framework import status
 from rest_framework.test import APITestCase
+
 from products.models import Category, Product
 
 
@@ -11,10 +10,10 @@ class ProductAPITests(APITestCase):
         self.category1 = Category.objects.create(name="Hops", slug="hops")
         self.category2 = Category.objects.create(name="Malts", slug="malts")
         self.product = Product.objects.create(
-            name="Citra", 
-            slug="citra", 
-            price=5, 
-            category=self.category1, 
+            name="Citra",
+            slug="citra",
+            price=5,
+            category=self.category1,
             stock=10
         )
 

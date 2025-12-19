@@ -6,6 +6,7 @@
 """
 import os
 import sys
+
 import django
 
 # Настройка Django
@@ -15,6 +16,7 @@ django.setup()
 from django.contrib.auth import get_user_model
 from django.core.management import call_command
 from django.db import OperationalError, ProgrammingError
+
 from products.models import Product
 
 User = get_user_model()
@@ -91,8 +93,8 @@ if __name__ == "__main__":
         print("Принудительная загрузка фикстур...")
         # Очищаем данные перед загрузкой
         try:
-            from products.models import Category
             from orders.models import Order, OrderItem
+            from products.models import Category
             from reviews.models import Review
 
             Review.objects.all().delete()

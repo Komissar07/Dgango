@@ -1,4 +1,7 @@
 """Представления для пользователей (веб и API)."""
+import logging
+
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import get_user_model, login
 from django.contrib.auth.decorators import login_required
@@ -12,9 +15,6 @@ from rest_framework import generics, permissions
 
 from .forms import PasswordChangeForm, ProfileEditForm, RegisterForm
 from .serializers import UserSerializer
-
-import logging
-from django.conf import settings
 
 User = get_user_model()
 logger = logging.getLogger(__name__)

@@ -1,5 +1,6 @@
 """Сериализаторы для товаров и категорий."""
 from rest_framework import serializers
+
 from .models import Category, Product
 
 
@@ -42,4 +43,3 @@ class ProductSerializer(serializers.ModelSerializer):
             "is_active",
             "stock",
         ]
-

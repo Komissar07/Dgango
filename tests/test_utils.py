@@ -1,8 +1,9 @@
-from django.test import TestCase
-from orders.utils import send_order_notification_to_admin
 from django.contrib.auth import get_user_model
-from products.models import Category, Product
+from django.test import TestCase
+
 from orders.models import Order
+from orders.utils import send_order_notification_to_admin
+from products.models import Category, Product
 
 User = get_user_model()
 

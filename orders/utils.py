@@ -1,6 +1,6 @@
 """Утилиты для работы с заказами."""
-from django.core.mail import send_mail
 from django.conf import settings
+from django.core.mail import send_mail
 
 
 def send_order_confirmation_email(order):
@@ -65,4 +65,3 @@ def send_order_notification_to_admin(order):
         recipient_list=[admin_email],
         fail_silently=True,
     )
-

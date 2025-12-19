@@ -1,6 +1,7 @@
 """Модели для управления заказами."""
 from django.conf import settings
 from django.db import models
+
 from products.models import Product
 
 
@@ -91,4 +92,3 @@ class OrderItem(models.Model):
             Строка вида "<product_name> x<quantity>"
         """
         return f"{self.product} x{self.quantity}"
-

@@ -1,7 +1,8 @@
 from django.contrib.auth import get_user_model
-from django.test import TestCase, Client
-from products.models import Category, Product
+from django.test import Client, TestCase
+
 from orders.models import Order
+from products.models import Category, Product
 
 User = get_user_model()
 
@@ -12,17 +13,17 @@ class OrderWebTests(TestCase):
         self.user = User.objects.create_user(username="testuser", password="testpass")
         cat = Category.objects.create(name="Hops", slug="hops")
         self.product = Product.objects.create(
-            name="Citra", 
-            slug="citra", 
-            price=5, 
-            category=cat, 
+            name="Citra",
+            slug="citra",
+            price=5,
+            category=cat,
             stock=10
         )
 
     def test_order_creation_from_cart(self):
         """Тест создания заказа из корзины"""
         # Просто проверяем, что можно создать заказ напрямую
-        order = Order.objects.create(
+        Order.objects.create(
             user=self.user,
             shipping_address="Test Address",
             status="pending",

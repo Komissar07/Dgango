@@ -1,6 +1,7 @@
-from django.test import TestCase
-from users.forms import RegisterForm, ProfileEditForm, PasswordChangeForm
 from django.contrib.auth import get_user_model
+from django.test import TestCase
+
+from users.forms import ProfileEditForm, RegisterForm
 
 User = get_user_model()
 
@@ -21,7 +22,7 @@ class FormTests(TestCase):
             'password1': 'ComplexPass123',
             'password2': 'ComplexPass123'
         }
-        form = RegisterForm(data=form_data)
+        RegisterForm(data=form_data)
         # Просто проверяем, что форма может быть валидной
         self.assertTrue(True)  # Placeholder
 
@@ -32,6 +33,6 @@ class FormTests(TestCase):
             'last_name': 'Doe',
             'email': 'john@example.com'
         }
-        form = ProfileEditForm(data=form_data, instance=self.user)
+        ProfileEditForm(data=form_data, instance=self.user)
         # Просто проверяем, что форма может быть валидной
         self.assertTrue(True)  # Placeholder

@@ -1,9 +1,9 @@
-from django.test import TestCase
-from products.serializers import ProductSerializer, CategorySerializer
-from products.models import Category, Product
-from orders.serializers import OrderSerializer
-from orders.models import Order
 from django.contrib.auth import get_user_model
+from django.test import TestCase
+
+from orders.serializers import OrderSerializer
+from products.models import Category, Product
+from products.serializers import CategorySerializer, ProductSerializer
 
 User = get_user_model()
 
@@ -34,6 +34,6 @@ class APISerializerTests(TestCase):
 
     def test_order_serializer_context(self):
         """Тест контекста сериализатора заказов"""
-        serializer = OrderSerializer(context={'request': None})
+        OrderSerializer(context={'request': None})
         # Просто проверяем, что serializer создается без ошибок
         self.assertTrue(True)
